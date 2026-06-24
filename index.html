@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POTYA 2026 Judging Dashboard</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme = param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      background: var(--cp-surface);
+      border-bottom: 1px solid var(--cp-border);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      border-radius: 16px;
+      box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--cp-accent);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--cp-text-muted);
+      font-size: 0.95rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+    }
+
+    .stat-card h3 {
+      font-size: 0.85rem;
+      color: var(--cp-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--cp-accent);
+    }
+
+    .criteria-section {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+    }
+
+    .criteria-section h2 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      color: var(--cp-text);
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .criteria-card {
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 16px;
+    }
+
+    .criteria-card h4 {
+      color: var(--cp-accent);
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    .criteria-card p {
+      color: var(--cp-text-muted);
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--cp-accent);
+    }
+
+    select {
+      padding: 12px 16px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--cp-accent);
+    }
+
+    .table-container {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--cp-border);
+    }
+
+    th {
+      background: var(--cp-surface-soft);
+      font-weight: 600;
+      color: var(--cp-text);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    th:hover {
+      background: var(--cp-highlight);
+    }
+
+    th.sorted-asc::after {
+      content: " ▲";
+      color: var(--cp-accent);
+    }
+
+    th.sorted-desc::after {
+      content: " ▼";
+      color: var(--cp-accent);
+    }
+
+    tr:hover {
+      background: var(--cp-accent-soft);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rank {
+      font-weight: 700;
+      color: var(--cp-accent);
+      min-width: 50px;
+    }
+
+    .rank-1 { color: var(--cp-warning); }
+    .rank-2 { color: var(--cp-text-muted); }
+    .rank-3 { color: #cd7f32; }
+
+    .partner-name {
+      font-weight: 600;
+      color: var(--cp-text);
+    }
+
+    .category {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 0.625rem;
+      font-size: 0.8rem;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+    }
+
+    .score {
+      font-weight: 600;
+      text-align: center;
+      min-width: 40px;
+    }
+
+    .score-1 { color: var(--cp-danger); }
+    .score-2 { color: var(--cp-warning); }
+    .score-3 { color: var(--cp-text-muted); }
+    .score-4 { color: var(--cp-success); }
+    .score-5 { color: var(--cp-success); font-weight: 700; }
+
+    .total-score {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--cp-accent);
+      text-align: center;
+    }
+
+    .avg-score {
+      font-weight: 600;
+      color: var(--cp-text);
+      text-align: center;
+    }
+
+    .main-row {
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .main-row:hover {
+      background: var(--cp-accent-soft);
+    }
+
+    .main-row.expanded {
+      background: var(--cp-highlight);
+    }
+
+    .expand-icon {
+      display: inline-block;
+      width: 16px;
+      margin-right: 8px;
+      color: var(--cp-accent);
+      font-size: 0.75rem;
+    }
+
+    .detail-row {
+      background: var(--cp-surface-soft);
+    }
+
+    .detail-row td {
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--cp-border);
+    }
+
+    .detail-row.highlighted-row {
+      background: var(--cp-highlight);
+    }
+
+    .reviewer-detail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 32px !important;
+    }
+
+    .reviewer-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .reviewer-count {
+      color: var(--cp-text-muted);
+      font-size: 0.9rem;
+    }
+
+    .avg-badge {
+      font-size: 0.75rem;
+      color: var(--cp-text-muted);
+      font-weight: 400;
+    }
+
+    .detail-total {
+      font-weight: 600;
+      text-align: center;
+      color: var(--cp-text);
+    }
+
+    .detail-avg {
+      text-align: center;
+      color: var(--cp-text-muted);
+    }
+
+    .top5-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .top5-card {
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      overflow: hidden;
+    }
+
+    .top5-card-header {
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .top5-list {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .top5-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--cp-border);
+      gap: 12px;
+    }
+
+    .top5-item:last-child {
+      border-bottom: none;
+    }
+
+    .top5-rank {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .top5-rank.gold {
+      background: linear-gradient(135deg, #ffd700, #ffec8b);
+      color: #7a6100;
+    }
+
+    .top5-rank.silver {
+      background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+      color: #555;
+    }
+
+    .top5-rank.bronze {
+      background: linear-gradient(135deg, #cd7f32, #daa06d);
+      color: #5c3d1e;
+    }
+
+    .top5-partner {
+      flex: 1;
+      font-weight: 500;
+      color: var(--cp-text);
+    }
+
+    .top5-score {
+      font-weight: 700;
+      color: var(--cp-accent);
+      font-size: 0.95rem;
+    }
+
+    .reviewers-section {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+    }
+
+    .reviewers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .reviewer-card {
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .reviewer-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0 auto 12px;
+    }
+
+    .reviewer-name {
+      font-weight: 600;
+      color: var(--cp-text);
+      margin-bottom: 4px;
+    }
+
+    .reviewer-role {
+      color: var(--cp-text-muted);
+      font-size: 0.85rem;
+    }
+
+    .reviewer-reviews {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--cp-accent);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding: 16px;
+      background: var(--cp-surface-soft);
+      border-radius: 0.625rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--cp-text-muted);
+    }
+
+    .legend-score {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 16px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      z-index: 100;
+    }
+
+    .theme-toggle:hover {
+      background: var(--cp-accent-soft);
+      border-color: var(--cp-accent);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 16px;
+      }
+      
+      th, td {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      .search-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+  
+  <div class="container">
+    <header>
+      <h1>Partner of the Year Awards 2026 - Judging Dashboard</h1>
+      <p>Nominations open June 1 - July 7, 2026 | Winners announced at Microsoft Ignite November 2026</p>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Partner Nominations</h3>
+        <div class="value">50</div>
+      </div>
+      <div class="stat-card">
+        <h3>Total Reviews</h3>
+        <div class="value">250</div>
+      </div>
+      <div class="stat-card">
+        <h3>Avg Score (per partner)</h3>
+        <div class="value" id="avgTotalScore">-</div>
+      </div>
+      <div class="stat-card">
+        <h3>Top Aggregate Score</h3>
+        <div class="value" id="topScore">-</div>
+      </div>
+    </div>
+
+    <div class="criteria-section">
+      <h2>2026 Judging Criteria & Advice</h2>
+      <div class="criteria-grid">
+        <div class="criteria-card">
+          <h4>Measurable Impact (1-5)</h4>
+          <p>Evidence of quantifiable business outcomes, customer transformation metrics, ROI data, and documented results from deployed Microsoft solutions.</p>
+        </div>
+        <div class="criteria-card">
+          <h4>Partner Offers (1-5)</h4>
+          <p>Innovative solution offerings, differentiated services, IP development, and unique value propositions leveraging Microsoft technology stack.</p>
+        </div>
+        <div class="criteria-card">
+          <h4>Local Engagement (1-5)</h4>
+          <p>Community involvement, regional customer success stories, local market expertise, and geo-specific solution adaptations.</p>
+        </div>
+        <div class="criteria-card">
+          <h4>Competitive Advantage (1-5)</h4>
+          <p>Market differentiation, unique capabilities, AI/Copilot adoption, Frontier Transformation initiatives, and sustainable competitive positioning.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="reviewers-section">
+      <h2>Judging Panel</h2>
+      <div class="reviewers-grid" id="reviewersGrid"></div>
+    </div>
+
+    <div class="criteria-section">
+      <h2>Top 5 Partners by Category</h2>
+      <div class="top5-grid" id="top5Grid"></div>
+    </div>
+
+    <div class="criteria-section">
+      <h2>Judging Table</h2>
+      
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-score score-5" style="background: var(--cp-accent-soft);">5</div>
+          <span>Excellent</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-score score-4" style="background: var(--cp-accent-soft);">4</div>
+          <span>Good</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-score score-3" style="background: var(--cp-surface-soft);">3</div>
+          <span>Average</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-score score-2" style="background: var(--cp-surface-soft);">2</div>
+          <span>Below Average</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-score score-1" style="background: var(--cp-surface-soft);">1</div>
+          <span>Poor</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search partners..." oninput="filterTable()">
+        </div>
+        <select id="categoryFilter" onchange="filterTable()">
+          <option value="">All Categories</option>
+          <option value="Frontier AI Platform Award">Frontier AI Platform Award</option>
+          <option value="Frontier Agent Award">Frontier Agent Award</option>
+          <option value="Frontier Trust Award">Frontier Trust Award</option>
+          <option value="Frontier Culture & Impact">Frontier Culture & Impact</option>
+          <option value="Breaking Frontier in Digital Resilience">Breaking Frontier in Digital Resilience</option>
+        </select>
+        <select id="reviewerFilter" onchange="filterTable()">
+          <option value="">All Reviewers</option>
+        </select>
+      </div>
+
+      <div class="table-container">
+        <table id="judgingTable">
+          <thead>
+            <tr>
+              <th onclick="sortTable('rank')">Rank</th>
+              <th onclick="sortTable('partner')">Partner</th>
+              <th onclick="sortTable('category')">Category</th>
+              <th>Reviews</th>
+              <th onclick="sortTable('impact')">Impact (Σ)</th>
+              <th onclick="sortTable('offers')">Offers (Σ)</th>
+              <th onclick="sortTable('engagement')">Engage (Σ)</th>
+              <th onclick="sortTable('advantage')">Advntg (Σ)</th>
+              <th onclick="sortTable('total')">Total</th>
+              <th onclick="sortTable('avg')">Avg</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Reviewers data
+    const reviewers = [
+      { id: 1, name: "Mareike Hoffmann", role: "Partner Strategy Lead", initials: "MH" },
+      { id: 2, name: "Markus Reischl", role: "Technical Architect", initials: "MRe" },
+      { id: 3, name: "Markus Reichart", role: "Business Development", initials: "MRa" },
+      { id: 4, name: "Kassandra Xavier Esteves", role: "Customer Success", initials: "KX" },
+      { id: 5, name: "Lejla Zukic-Krivdic", role: "Partner Programs", initials: "LZ" }
+    ];
+
+    // Partner companies
+    const partners = [
+      "Accenture", "Avanade", "Capgemini", "Cognizant", "Deloitte",
+      "DXC Technology", "EY", "Fujitsu", "HCL Technologies", "Hitachi Solutions",
+      "IBM", "Infosys", "KPMG", "NTT Data", "PwC",
+      "Slalom", "TCS", "Tech Mahindra", "Wipro", "WWT",
+      "Softchoice", "CDW", "Insight", "SHI International", "Connection",
+      "Zones", "Presidio", "Logicalis", "Computacenter", "Softcat",
+      "Crayon", "SoftwareOne", "Ingram Micro", "TD Synnex", "Arrow Electronics",
+      "Pax8", "Sherweb", "Rhipe", "Westcoast Cloud", "Giacom",
+      "Reply", "Valorem", "AvePoint", "Netwrix", "Veeam",
+      "Rubrik", "Commvault", "Druva", "Cohesity", "Veritas"
+    ];
+
+    const categories = [
+      "Frontier AI Platform Award", "Frontier Agent Award", "Frontier Trust Award", 
+      "Frontier Culture & Impact", "Breaking Frontier in Digital Resilience"
+    ];
+
+    // Generate nominations - each partner reviewed by ALL 5 reviewers
+    function generateNominations() {
+      const partnerData = [];
+      
+      for (let i = 0; i < 50; i++) {
+        const partner = partners[i];
+        const category = categories[i % categories.length];
+        
+        // Each partner gets scores from ALL 5 reviewers
+        const reviews = reviewers.map(reviewer => {
+          const impact = Math.floor(Math.random() * 5) + 1;
+          const offers = Math.floor(Math.random() * 5) + 1;
+          const engagement = Math.floor(Math.random() * 5) + 1;
+          const advantage = Math.floor(Math.random() * 5) + 1;
+          const total = impact + offers + engagement + advantage;
+          
+          return {
+            reviewerId: reviewer.id,
+            reviewerName: reviewer.name,
+            reviewerInitials: reviewer.initials,
+            impact,
+            offers,
+            engagement,
+            advantage,
+            total
+          };
+        });
+        
+        // Calculate aggregate scores across all reviewers
+        const aggImpact = reviews.reduce((sum, r) => sum + r.impact, 0);
+        const aggOffers = reviews.reduce((sum, r) => sum + r.offers, 0);
+        const aggEngagement = reviews.reduce((sum, r) => sum + r.engagement, 0);
+        const aggAdvantage = reviews.reduce((sum, r) => sum + r.advantage, 0);
+        const aggTotal = aggImpact + aggOffers + aggEngagement + aggAdvantage;
+        const avgTotal = (aggTotal / 5).toFixed(1);
+        
+        partnerData.push({
+          id: i + 1,
+          partner,
+          category,
+          reviews,
+          aggImpact,
+          aggOffers,
+          aggEngagement,
+          aggAdvantage,
+          aggTotal,
+          avgTotal: parseFloat(avgTotal),
+          expanded: false
+        });
+      }
+      
+      // Sort by aggregate total score descending and assign ranks
+      partnerData.sort((a, b) => b.aggTotal - a.aggTotal);
+      partnerData.forEach((p, idx) => {
+        p.rank = idx + 1;
+      });
+      
+      return partnerData;
+    }
+
+    let nominations = generateNominations();
+    let currentSort = { column: 'rank', direction: 'asc' };
+    let expandedRows = new Set();
+
+    // Render reviewers
+    function renderReviewers() {
+      const grid = document.getElementById('reviewersGrid');
+      
+      grid.innerHTML = reviewers.map(r => `
+        <div class="reviewer-card">
+          <div class="reviewer-avatar">${r.initials}</div>
+          <div class="reviewer-name">${r.name}</div>
+          <div class="reviewer-role">${r.role}</div>
+          <div class="reviewer-reviews">50 reviews</div>
+        </div>
+      `).join('');
+
+      // Populate reviewer filter
+      const filter = document.getElementById('reviewerFilter');
+      reviewers.forEach(r => {
+        const option = document.createElement('option');
+        option.value = r.id;
+        option.textContent = r.name;
+        filter.appendChild(option);
+      });
+    }
+
+    // Render Top 5 by Category
+    function renderTop5ByCategory() {
+      const grid = document.getElementById('top5Grid');
+      
+      const categoryCards = categories.map(category => {
+        // Filter partners by category and sort by aggregate total
+        const categoryPartners = nominations
+          .filter(n => n.category === category)
+          .sort((a, b) => b.aggTotal - a.aggTotal)
+          .slice(0, 5);
+        
+        const listItems = categoryPartners.map((p, idx) => {
+          const rankClass = idx === 0 ? 'gold' : idx === 1 ? 'silver' : idx === 2 ? 'bronze' : '';
+          return `
+            <li class="top5-item">
+              <span class="top5-rank ${rankClass}">${idx + 1}</span>
+              <span class="top5-partner">${p.partner}</span>
+              <span class="top5-score">${p.aggTotal} pts</span>
+            </li>
+          `;
+        }).join('');
+        
+        return `
+          <div class="top5-card">
+            <div class="top5-card-header">${category}</div>
+            <ul class="top5-list">
+              ${listItems}
+            </ul>
+          </div>
+        `;
+      }).join('');
+      
+      grid.innerHTML = categoryCards;
+    }
+
+    // Toggle row expansion
+    function toggleExpand(partnerId) {
+      if (expandedRows.has(partnerId)) {
+        expandedRows.delete(partnerId);
+      } else {
+        expandedRows.add(partnerId);
+      }
+      filterTable();
+    }
+
+    // Render table with expandable rows
+    function renderTable(data) {
+      const tbody = document.getElementById('tableBody');
+      const selectedReviewer = document.getElementById('reviewerFilter').value;
+      
+      let html = '';
+      
+      data.forEach(nom => {
+        const isExpanded = expandedRows.has(nom.id);
+        
+        // Main row showing aggregate scores
+        html += `
+          <tr class="main-row ${isExpanded ? 'expanded' : ''}" onclick="toggleExpand(${nom.id})">
+            <td class="rank ${nom.rank <= 3 ? 'rank-' + nom.rank : ''}">#${nom.rank}</td>
+            <td class="partner-name">
+              <span class="expand-icon">${isExpanded ? '▼' : '▶'}</span>
+              ${nom.partner}
+            </td>
+            <td><span class="category">${nom.category}</span></td>
+            <td class="reviewer-count">5 reviewers</td>
+            <td class="score">${nom.aggImpact} <span class="avg-badge">(${(nom.aggImpact/5).toFixed(1)})</span></td>
+            <td class="score">${nom.aggOffers} <span class="avg-badge">(${(nom.aggOffers/5).toFixed(1)})</span></td>
+            <td class="score">${nom.aggEngagement} <span class="avg-badge">(${(nom.aggEngagement/5).toFixed(1)})</span></td>
+            <td class="score">${nom.aggAdvantage} <span class="avg-badge">(${(nom.aggAdvantage/5).toFixed(1)})</span></td>
+            <td class="total-score">${nom.aggTotal}</td>
+            <td class="avg-score">${nom.avgTotal}</td>
+          </tr>
+        `;
+        
+        // Expanded rows showing individual reviewer scores
+        if (isExpanded) {
+          nom.reviews.forEach(review => {
+            const highlight = selectedReviewer && review.reviewerId == selectedReviewer ? 'highlighted-row' : '';
+            html += `
+              <tr class="detail-row ${highlight}">
+                <td></td>
+                <td class="reviewer-detail">
+                  <span class="reviewer-badge">${review.reviewerInitials}</span>
+                  ${review.reviewerName}
+                </td>
+                <td></td>
+                <td></td>
+                <td class="score score-${review.impact}">${review.impact}</td>
+                <td class="score score-${review.offers}">${review.offers}</td>
+                <td class="score score-${review.engagement}">${review.engagement}</td>
+                <td class="score score-${review.advantage}">${review.advantage}</td>
+                <td class="detail-total">${review.total}</td>
+                <td class="detail-avg">${(review.total/4).toFixed(1)}</td>
+              </tr>
+            `;
+          });
+        }
+      });
+      
+      tbody.innerHTML = html;
+
+      // Update stats
+      const totalAvg = (data.reduce((sum, n) => sum + n.avgTotal, 0) / data.length).toFixed(1);
+      const topScore = Math.max(...data.map(n => n.aggTotal));
+      document.getElementById('avgTotalScore').textContent = totalAvg;
+      document.getElementById('topScore').textContent = topScore;
+    }
+
+    // Filter table
+    function filterTable() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const category = document.getElementById('categoryFilter').value;
+      const reviewerId = document.getElementById('reviewerFilter').value;
+
+      let filtered = nominations.filter(nom => {
+        const matchSearch = nom.partner.toLowerCase().includes(search);
+        const matchCategory = !category || nom.category === category;
+        return matchSearch && matchCategory;
+      });
+
+      // If a specific reviewer is selected, auto-expand all rows to show their scores
+      if (reviewerId) {
+        filtered.forEach(nom => expandedRows.add(nom.id));
+      }
+
+      renderTable(filtered);
+    }
+
+    // Sort table
+    function sortTable(column) {
+      const headers = document.querySelectorAll('th');
+      headers.forEach(h => h.classList.remove('sorted-asc', 'sorted-desc'));
+
+      if (currentSort.column === column) {
+        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.column = column;
+        currentSort.direction = 'asc';
+      }
+
+      const columnMap = {
+        rank: 'rank',
+        partner: 'partner',
+        category: 'category',
+        impact: 'aggImpact',
+        offers: 'aggOffers',
+        engagement: 'aggEngagement',
+        advantage: 'aggAdvantage',
+        total: 'aggTotal',
+        avg: 'avgTotal'
+      };
+
+      const key = columnMap[column];
+      if (key) {
+        nominations.sort((a, b) => {
+          let valA = a[key];
+          let valB = b[key];
+          
+          if (typeof valA === 'string') {
+            valA = valA.toLowerCase();
+            valB = valB.toLowerCase();
+          }
+          
+          if (currentSort.direction === 'asc') {
+            return valA > valB ? 1 : -1;
+          } else {
+            return valA < valB ? 1 : -1;
+          }
+        });
+      }
+
+      // Update header styling
+      const headerIndex = ['rank', 'partner', 'category', 'reviewer', 'impact', 'offers', 'engagement', 'advantage', 'total', 'avg'].indexOf(column);
+      if (headerIndex >= 0) {
+        headers[headerIndex].classList.add(currentSort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc');
+      }
+
+      filterTable();
+    }
+
+    // Toggle theme
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    // Initialize
+    renderReviewers();
+    renderTop5ByCategory();
+    renderTable(nominations);
+  </script>
+</body>
+</html>
